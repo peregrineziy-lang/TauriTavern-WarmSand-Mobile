@@ -1,0 +1,168 @@
+name: Warm Sand Android APK
+
+on:
+  push:
+    branches:
+      - warm-sand-mobile-build
+    paths:
+      - build/trigger.txt
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warm-sand-android-apk
+  cancel-in-progress: false
+
+jobs:
+  build-android-arm64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out customization repository
+        uses: actions/checkout@v4
+
+      - name: Check out pinned upstream TauriTavern source
+        uses: actions/checkout@v4
+        with:
+          repository: Darkatse/TauriTavern
+          ref: d9b06c8721ede80d90c93cceb44f66575e36c8b9
+          path: upstream
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: upstream/src-tauri/crates/tauritavern/gen/android/**/*.gradle*
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Set up Android NDK
+        id: ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r29
+          link-to-sdk: true
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libglib2.0-dev libgtk-3-dev libwebkit2gtk-4.1-dev pkg-config
+
+      - name: Apply Warm Sand mobile customization
+        working-directory: upstream
+        run: |
+          mkdir -p themes/warm-sand build
+          cp ../themes/warm-sand/mobile-overrides.css themes/warm-sand/mobile-overrides.css
+          cp ../build/apply-warm-sand.mjs build/apply-warm-sand.mjs
+          node build/apply-warm-sand.mjs
+
+      - name: Configure Android native compiler
+        shell: bash
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: |
+          toolchain="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          sysroot="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot"
+          {
+            echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
+            echo "NDK_HOME=$ANDROID_NDK_HOME"
+            echo "AR_aarch64_linux_android=$toolchain/llvm-ar"
+            echo "CC_aarch64_linux_android=$toolchain/aarch64-linux-android24-clang"
+            echo "BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android=--sysroot=$sysroot"
+          } >> "$GITHUB_ENV"
+
+      - name: Install JavaScript dependencies
+        working-directory: upstream
+        run: pnpm install --frozen-lockfile
+
+      - name: Allow the upstream mobile HTTP transport policy
+        working-directory: upstream
+        run: ./scripts/ci/configure-mobile-http.sh enable android
+
+      - name: Create one-time local APK signing key
+        working-directory: upstream/src-tauri/crates/tauritavern/gen/android
+        shell: bash
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/warm-sand-release.jks"
+          pass="$(openssl rand -hex 24)"
+          keytool -genkeypair -noprompt -v \
+            -keystore "$key" -storepass "$pass" -keypass "$pass" \
+            -alias warm-sand-local -keyalg RSA -keysize 3072 -validity 10000 \
+            -dname "CN=Warm Sand Personal Build"
+          {
+            echo "keyAlias=warm-sand-local"
+            echo "password=$pass"
+            echo "storeFile=$key"
+          } > keystore.properties
+
+      - name: Build ARM64 Android APK
+        working-directory: upstream
+        run: pnpm android:build -- --verbose --apk --split-per-abi --target aarch64
+
+      - name: Verify and prepare APK
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find src-tauri/crates/tauritavern/gen/android/app/build/outputs/apk -type f -name '*.apk' | sort)
+          if [ "${#apks[@]}" -eq 0 ]; then
+            echo "No APK was produced. Build output follows:"
+            find src-tauri/crates/tauritavern/gen/android/app/build/outputs -maxdepth 6 -type f -print || true
+            exit 1
+          fi
+          selected=""
+          for candidate in "${apks[@]}"; do
+            if [[ "$candidate" == *arm64* || "$candidate" == *arm64-v8a* ]]; then selected="$candidate"; break; fi
+          done
+          if [ -z "$selected" ]; then
+            if [ "${#apks[@]}" -eq 1 ]; then selected="${apks[0]}"; else
+              printf 'Could not identify ARM64 APK among outputs:\n%s\n' "${apks[*]}"
+              exit 1
+            fi
+          fi
+          mkdir -p dist
+          cp "$selected" dist/TauriTavern-WarmSand-arm64.apk
+          build_tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          "$build_tools/apksigner" verify --verbose --print-certs dist/TauriTavern-WarmSand-arm64.apk | tee dist/signature.txt
+          sha256sum dist/TauriTavern-WarmSand-arm64.apk | tee dist/SHA256SUMS.txt
+          {
+            echo "Product: 暖砂酒馆"
+            echo "Upstream: Darkatse/TauriTavern"
+            echo "Upstream commit: d9b06c8721ede80d90c93cceb44f66575e36c8b9"
+            echo "Android applicationId: com.tauritavern.warmsand"
+            echo "Architecture: ARM64 (aarch64)"
+            echo "Build: GitHub Actions release APK"
+          } > dist/BUILD-INFO.txt
+          ls -lh dist
+
+      - name: Upload installable APK and verification records
+        uses: actions/upload-artifact@v4
+        with:
+          name: TauriTavern-WarmSand-Android-ARM64
+          path: upstream/dist/*
+          if-no-files-found: error
+          retention-days: 30
