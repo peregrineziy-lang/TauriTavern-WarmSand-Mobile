@@ -1,0 +1,174 @@
+/* Warm Sand mobile layer — visual-only overrides; preserve SillyTavern/TauriTavern behavior. */
+:root {
+  color-scheme: light;
+  --tt-ws-bg: #F4EFE7;
+  --tt-ws-surface: #FBF8F3;
+  --tt-ws-surface-raised: #FFFDF9;
+  --tt-ws-surface-muted: #EDE3D6;
+  --tt-ws-text: #40372F;
+  --tt-ws-muted: #897B6D;
+  --tt-ws-accent: #76583D;
+  --tt-ws-accent-soft: #E7D9C8;
+  --tt-ws-border: #D9CABB;
+  --tt-ws-shadow: 0 3px 14px rgba(77, 57, 38, .075);
+  --SmartThemeBodyColor: var(--tt-ws-text);
+  --SmartThemeEmColor: var(--tt-ws-accent);
+  --SmartThemeUnderlineColor: #987653;
+  --SmartThemeQuoteColor: #80684F;
+  --SmartThemeBorderColor: var(--tt-ws-border);
+  --SmartThemeChatTintColor: rgba(251, 248, 243, .97);
+  --SmartThemeBlurTintColor: rgba(244, 239, 231, .98);
+  --SmartThemeUserMesBlurTintColor: rgba(237, 227, 214, .97);
+  --SmartThemeBotMesBlurTintColor: rgba(251, 248, 243, .97);
+  --SmartThemeShadowColor: rgba(77, 57, 38, .10);
+  --mainFontFamily: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --tt-ws-radius-sm: 10px;
+  --tt-ws-radius-md: 14px;
+  --tt-ws-radius-lg: 19px;
+}
+html, body {
+  background-color: var(--tt-ws-bg);
+  color: var(--tt-ws-text);
+}
+body { color-scheme: light; }
+a, .note-link-span { color: var(--tt-ws-accent); }
+#bg1 { background-color: var(--tt-ws-bg); }
+
+/* Conversation surface */
+#chat {
+  background: transparent;
+  padding-inline: clamp(8px, 2.2vw, 18px);
+  scroll-padding-block: 12px;
+}
+#chat .mes {
+  margin-block: 8px 11px;
+  padding: 11px 12px;
+  border: 1px solid rgba(217, 202, 187, .82);
+  border-radius: var(--tt-ws-radius-md);
+  background: rgba(251, 248, 243, .96);
+  box-shadow: 0 2px 9px rgba(77, 57, 38, .045);
+}
+#chat .mes[is_user="true"], #chat .mes[is_user="1"] {
+  background: rgba(237, 227, 214, .97);
+}
+#chat .mes .mes_text {
+  color: var(--tt-ws-text);
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+#chat .mes .mes_text :is(p, li) { line-height: 1.72; }
+#chat .mes .mes_text :is(pre, table) { max-width: 100%; overflow-x: auto; }
+#chat .mes .mes_text blockquote {
+  margin-inline: 0;
+  padding: 7px 11px;
+  border-left: 3px solid #B99A78;
+  border-radius: 0 9px 9px 0;
+  background: rgba(231, 217, 200, .48);
+}
+#chat .mes .mes_buttons, #chat .mes .extraMesButtons {
+  color: var(--tt-ws-muted);
+}
+
+/* Composer: larger touch targets and a calm, elevated surface. */
+#form_sheld { z-index: 32; }
+#send_form {
+  margin: 7px 8px max(7px, env(safe-area-inset-bottom));
+  padding: 8px;
+  border: 1px solid var(--tt-ws-border);
+  border-radius: var(--tt-ws-radius-lg);
+  background: rgba(251, 248, 243, .985);
+  box-shadow: var(--tt-ws-shadow);
+}
+#send_textarea, #send_form textarea {
+  min-height: 42px;
+  max-height: 28dvh;
+  padding: 10px 12px;
+  border: 1px solid rgba(217, 202, 187, .95);
+  border-radius: 13px;
+  background: var(--tt-ws-surface-raised);
+  color: var(--tt-ws-text);
+  line-height: 1.5;
+  box-shadow: none;
+}
+#send_textarea::placeholder, #send_form textarea::placeholder { color: #A19486; }
+
+/* Drawers and settings */
+.drawer-content, #left-nav-panel, #right-nav-panel,
+#extensions_settings, #extensions_settings2, #cfgConfig {
+  color: var(--tt-ws-text);
+  background-color: var(--tt-ws-surface);
+  border-color: var(--tt-ws-border);
+}
+.drawer-content {
+  box-shadow: 0 8px 28px rgba(77, 57, 38, .10);
+}
+.drawer-content :is(input, select, textarea, .text_pole),
+#extensions_settings :is(input, select, textarea, .text_pole),
+#extensions_settings2 :is(input, select, textarea, .text_pole) {
+  color: var(--tt-ws-text);
+  background: var(--tt-ws-surface-raised);
+  border-color: var(--tt-ws-border);
+  border-radius: 10px;
+}
+.drawer-content .inline-drawer, .drawer-content .inline-drawer-content {
+  border-color: rgba(217, 202, 187, .72);
+}
+.drawer-content .inline-drawer-toggle,
+.drawer-content .standoutHeader {
+  border-radius: 10px;
+}
+
+/* Controls */
+button, .menu_button, .menu_button_icon, .right_menu_button {
+  border-color: var(--tt-ws-border);
+}
+button, .menu_button {
+  min-height: 36px;
+  border-radius: var(--tt-ws-radius-sm);
+}
+button:active, .menu_button:active { transform: translateY(1px); }
+input, select, textarea, .text_pole {
+  border-color: var(--tt-ws-border);
+  border-radius: 9px;
+}
+button:focus-visible, .menu_button:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(152, 118, 83, .72);
+  outline-offset: 2px;
+}
+.popup, .popup-inner, #dialogue_popup, .ui-dialog, .ui-widget-content {
+  color: var(--tt-ws-text);
+  background: var(--tt-ws-surface);
+  border-color: var(--tt-ws-border);
+  border-radius: 15px;
+}
+.ui-widget-header, .popup-header {
+  color: var(--tt-ws-text);
+  background: var(--tt-ws-surface-muted);
+  border-color: var(--tt-ws-border);
+}
+* { scrollbar-color: #C6B39D transparent; scrollbar-width: thin; }
+
+@media screen and (max-width: 1000px) {
+  #chat { padding-inline: 7px; }
+  #chat .mes { border-radius: 13px; padding: 10px 10px; }
+  .drawer-content {
+    border-color: var(--tt-ws-border);
+    border-radius: 0 0 19px 19px;
+    background: var(--tt-ws-surface);
+  }
+  #left-nav-panel, #right-nav-panel {
+    background: var(--tt-ws-surface);
+  }
+  #send_form { margin-inline: 6px; }
+  #send_form button, #send_form .menu_button { min-width: 36px; min-height: 36px; }
+  .scrollableInner { overscroll-behavior: contain; }
+}
+@media screen and (max-width: 450px) {
+  #chat .mes { margin-block: 6px 9px; }
+  #send_form { padding: 7px; border-radius: 16px; }
+  #send_textarea, #send_form textarea { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; }
+}
