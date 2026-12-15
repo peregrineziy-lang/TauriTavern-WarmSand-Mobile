@@ -1,3 +1,4 @@
 One-time authorized ARM64 Android APK build for the current Warm Sand mobile customization.
 Upstream commit: d9b06c8721ede80d90c93cceb44f66575e36c8b9
 Tauri namespace retained; Android applicationId is isolated as com.tauritavern.warmsand.
+Build invocation routed through tauri-apps/tauri-action to consume Android APK packaging flags correctly.
