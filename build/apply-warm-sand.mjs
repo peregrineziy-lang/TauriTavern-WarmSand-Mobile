@@ -25,7 +25,8 @@ const config = JSON.parse(await readFile(configPath, 'utf8'));
 if (config.identifier !== 'com.tauritavern.client') {
   throw new Error('Unexpected upstream application identifier: ' + config.identifier);
 }
-config.identifier = 'com.tauritavern.warmsand';
+// Keep Tauri's package namespace aligned with its generated Kotlin source tree.
+// The Android applicationId alone is changed so the personalized build installs separately.
 config.productName = '暖砂酒馆';
 await writeFile(configPath, JSON.stringify(config, null, 2) + '\n');
 
@@ -44,4 +45,4 @@ strings = strings.replace('<string name="main_activity_title">TauriTavern</strin
 await writeFile(stringsPath, strings);
 
 console.log('Warm Sand mobile overlay applied.');
-console.log('Application ID: com.tauritavern.warmsand (separate install; upstream app data remains untouched).');
+console.log('Android applicationId: com.tauritavern.warmsand (separate install; upstream app data remains untouched).');
