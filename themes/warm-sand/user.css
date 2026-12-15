@@ -1,0 +1,63 @@
+/* 暖砂浅棕全局主题：适用于 TauriTavern / SillyTavern 兼容前端 */
+:root {
+  color-scheme: light;
+  --SmartThemeBodyColor: #40372F;
+  --SmartThemeEmColor: #76583D;
+  --SmartThemeUnderlineColor: #987653;
+  --SmartThemeQuoteColor: #80684F;
+  --SmartThemeBorderColor: #D9CABB;
+  --SmartThemeChatTintColor: rgba(251, 248, 243, .96);
+  --SmartThemeBlurTintColor: rgba(244, 239, 231, .97);
+  --SmartThemeUserMesBlurTintColor: rgba(237, 227, 214, .96);
+  --SmartThemeBotMesBlurTintColor: rgba(251, 248, 243, .96);
+  --SmartThemeShadowColor: rgba(77, 57, 38, .12);
+  --mainFontFamily: system-ui, -apple-system, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+html, body { background-color: #F4EFE7; color: #40372F; }
+a { color: #76583D; }
+#chat .mes {
+  border: 1px solid rgba(217, 202, 187, .76);
+  border-radius: 14px;
+  background: rgba(251, 248, 243, .91);
+  box-shadow: 0 2px 8px rgba(77, 57, 38, .045);
+  margin-block: 9px;
+  padding: 10px 11px;
+}
+#chat .mes .mes_text { color: #40372F; line-height: 1.68; }
+#send_form {
+  border: 1px solid #D9CABB;
+  border-radius: 16px;
+  background: rgba(251, 248, 243, .98);
+  box-shadow: 0 3px 13px rgba(77, 57, 38, .08);
+  padding: 7px;
+}
+#send_textarea, #send_form textarea {
+  border: 1px solid #D9CABB;
+  border-radius: 12px;
+  background: #FFFDF9;
+  color: #40372F;
+}
+#send_textarea::placeholder, #send_form textarea::placeholder { color: #978A7C; }
+.drawer-content, #left-nav-panel, #right-nav-panel,
+#extensions_settings, #extensions_settings2 {
+  background-color: #FBF8F3; color: #40372F; border-color: #D9CABB;
+}
+.popup, .popup-inner, #dialogue_popup, .ui-dialog, .ui-widget-content {
+  background-color: #FBF8F3; color: #40372F;
+  border-color: #D9CABB; border-radius: 13px;
+}
+.ui-widget-header, .popup-header {
+  background: #EDE3D6; color: #40372F; border-color: #D9CABB;
+}
+button, .menu_button, input, select, textarea, .text_pole { border-color: #D9CABB; }
+button, .menu_button { border-radius: 10px; }
+input, select, textarea, .text_pole { background-color: #FFFDF9; color: #40372F; }
+button:focus-visible, .menu_button:focus-visible,
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(152, 118, 83, .72); outline-offset: 2px;
+}
+* { scrollbar-color: #C6B39D transparent; scrollbar-width: thin; }
+@media (max-width: 600px) {
+  #chat .mes { border-radius: 13px; padding: 9px 10px; }
+  #send_form { border-radius: 15px; }
+}
